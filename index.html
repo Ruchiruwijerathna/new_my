@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UoM Planning GPA Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-50">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useMemo } = React;
+
+        const GRADE_POINTS = {
+            'A+': 4.2, 'A': 4.0, 'A-': 3.7, 'B+': 3.3, 'B': 3.0, 'B-': 2.7, 'C+': 2.3, 'C': 2.0, 'C-': 1.5, 'D': 1.0, 'F': 0.0, 'I': 0.0
+        };
+
+        const CURRICULUM = {
+            'Semester 01': [
+                { code: 'PL1101', title: 'Introduction to Planning', credits: 3, grade: 'A' },
+                { code: 'PL1102', title: 'Planning and Design Studio I', credits: 3, grade: 'A-' },
+                { code: 'PL1103', title: 'Economics for Spatial Planning', credits: 2, grade: 'A' },
+                { code: 'PL1104', title: 'Ecology for Spatial Planning', credits: 2, grade: 'B' },
+                { code: 'PL1105', title: 'Society, Culture and Space', credits: 2, grade: 'A' },
+                { code: 'PL1106', title: 'Communication Technologies', credits: 3, grade: 'A' },
+                { code: 'PL1107', title: 'Statistical and Quantitative Methods', credits: 2, grade: 'A' },
+            ],
+            'Semester 02': [
+                { code: 'PL1201', title: 'Planning Methods and Policies', credits: 2, grade: 'A' },
+                { code: 'PL1202', title: 'Planning and Design Studio II', credits: 3, grade: 'A-' },
+                { code: 'PL1203', title: 'Introduction to Real Estate', credits: 2, grade: 'A-' },
+                { code: 'PL1204', title: 'Quantitative Ecology', credits: 2, grade: 'B' },
+                { code: 'PL1205', title: 'Housing and Resettlement Planning', credits: 2, grade: 'A' },
+                { code: 'PL1206', title: 'Geo-informatics for Planning', credits: 2, grade: 'A' },
+                { code: 'PL1207', title: 'Qualitative Methods in Planning', credits: 2, grade: 'A' },
+                { code: 'PL1208', title: 'Building Material and Construction', credits: 1, grade: 'A' },
+            ],
+            'Semester 03': [
+                { code: 'PL2301', title: 'Planning Theory', credits: 2, grade: 'A' },
+                { code: 'PL2302', title: 'Planning and Design Studio III', credits: 3, grade: 'A' },
+                { code: 'PL2303', title: 'Land Management', credits: 2, grade: 'A-' },
+                { code: 'PL2304', title: 'Applied Hydrology', credits: 2, grade: 'A' },
+                { code: 'PL2305', title: 'Population Studies', credits: 2, grade: 'A' },
+                { code: 'PL2306', title: 'Spatial Data Analytics', credits: 2, grade: 'A' },
+                { code: 'PL2307', title: 'Planning Techniques', credits: 2, grade: 'A' },
+                { code: 'PL2308', title: 'Traffic and Transportation', credits: 2, grade: 'A' },
+            ],
+            'Semester 04': [
+                { code: 'PL2401', title: 'Planning Law, Governance & Practice', credits: 3, grade: 'A' },
+                { code: 'PL2402', title: 'Urban Housing Studio', credits: 6, grade: 'A-' },
+                { code: 'PL2405', title: 'Development Economics', credits: 2, grade: 'B+' },
+                { code: 'PL2406', title: 'Environmental Modelling', credits: 2, grade: 'B+' },
+                { code: 'PL2407', title: 'Social Justice in Planning', credits: 2, grade: 'B+' },
+                { code: 'PL2408', title: 'Remote Sensing for Planning', credits: 2, grade: 'A' },
+                { code: 'PL2409', title: 'Advanced Research Methods', credits: 2, grade: 'A' },
+                { code: 'PL2410', title: 'Infrastructure Planning & Design', credits: 2, grade: 'A' },
+            ],
+            'Semester 05': [
+                { code: 'PL3501', title: 'Regional Planning', credits: 2, grade: '' },
+                { code: 'PL3505', title: 'Urban Economics', credits: 2, grade: '' },
+                { code: 'PL3506', title: 'Eco-Sensitive Planning Concepts', credits: 2, grade: '' },
+                { code: 'PL3507', title: 'Political Economy of Space', credits: 2, grade: '' },
+                { code: 'PL3508', title: 'Advanced GIS and RS', credits: 1, grade: '' },
+                { code: 'PL3509', title: 'Spatial Modeling and Simulation', credits: 2, grade: '' },
+                { code: 'PL3510', title: 'Regional Infrastructure Planning', credits: 3, grade: '' },
+                { code: 'PL3511', title: 'Planning Ethics', credits: 2, grade: '' },
+            ],
+            'Semester 06': [
+                { code: 'PL3601', title: 'Cities and Urban Forms', credits: 2, grade: '' },
+                { code: 'PL3605', title: 'Real Estate Development', credits: 2, grade: '' },
+                { code: 'PL3607', title: 'Participatory Planning', credits: 2, grade: '' },
+                { code: 'PL3609', title: 'Project Formulation and Appraisal', credits: 2, grade: '' },
+                { code: 'PL3610', title: 'Urban Infrastructure Planning', credits: 3, grade: '' },
+            ],
+            'Semester 07': [
+                { code: 'PL4701', title: 'Research Methods', credits: 2, grade: '' },
+                { code: 'PL4702', title: 'Research Project', credits: 11, grade: '' },
+                { code: 'PL4703', title: 'Academic Writing', credits: 2, grade: '' },
+            ],
+            'Semester 08': [
+                { code: 'PL4801', title: 'Urban Design', credits: 2, grade: '' },
+                { code: 'PL4802', title: 'Supervised Site Planning Studio', credits: 8, grade: '' },
+                { code: 'PL4803', title: 'Project Management', credits: 2, grade: '' },
+                { code: 'PL4807', title: 'Public Project Financing', credits: 2, grade: '' },
+            ]
+        };
+
+        const ELECTIVE_MAP = {
+            'Semester 05': [
+                { code: 'PL3502', title: 'Coastal Regional Planning Studio', credits: 6 },
+                { code: 'PL3503', title: 'Eco-sensitive Regional Planning Studio', credits: 6 },
+                { code: 'PL3504', title: 'Agro Regional Planning Studio', credits: 6 }
+            ],
+            'Semester 06': [
+                { code: 'PL3602', title: 'Coastal City Planning Studio', credits: 7 },
+                { code: 'PL3603', title: 'Heritage Area Planning Studio', credits: 7 },
+                { code: 'PL3604', title: 'Transit City Planning Studio', credits: 7 }
+            ]
+        };
+
+        function App() {
+            const [selectedSemester, setSelectedSemester] = useState('Semester 05');
+            const [allGrades, setAllGrades] = useState(() => {
+                const initial = {};
+                Object.keys(CURRICULUM).forEach(sem => {
+                    initial[sem] = {
+                        courses: CURRICULUM[sem].map(c => ({ ...c, id: Math.random().toString(36).substr(2, 9) })),
+                        electives: (sem === 'Semester 05' || sem === 'Semester 06') ? [{
+                            id: 'elective-' + sem,
+                            code: 'Elective',
+                            title: 'Select Studio',
+                            credits: sem === 'Semester 05' ? 6 : 7,
+                            grade: ''
+                        }] : []
+                    };
+                });
+                return initial;
+            });
+
+            const currentData = allGrades[selectedSemester];
+
+            const updateGrade = (id, grade, isElective = false) => {
+                setAllGrades(prev => ({
+                    ...prev,
+                    [selectedSemester]: {
+                        ...prev[selectedSemester],
+                        courses: isElective ? prev[selectedSemester].courses : prev[selectedSemester].courses.map(c => c.id === id ? { ...c, grade } : c),
+                        electives: isElective ? prev[selectedSemester].electives.map(c => c.id === id ? { ...c, grade } : c) : prev[selectedSemester].electives
+                    }
+                }));
+            };
+
+            const updateElectiveModule = (id, moduleCode) => {
+                const module = ELECTIVE_MAP[selectedSemester]?.find(m => m.code === moduleCode);
+                if (!module) return;
+                setAllGrades(prev => ({
+                    ...prev,
+                    [selectedSemester]: {
+                        ...prev[selectedSemester],
+                        electives: prev[selectedSemester].electives.map(c => c.id === id ? { ...c, ...module } : c)
+                    }
+                }));
+            };
+
+            const semesterStats = useMemo(() => {
+                const mods = [...currentData.courses, ...currentData.electives];
+                let points = 0; let creds = 0;
+                mods.forEach(m => {
+                    if (m.grade && GRADE_POINTS[m.grade] !== undefined) {
+                        points += (m.credits * GRADE_POINTS[m.grade]);
+                        creds += m.credits;
+                    }
+                });
+                return { sgpa: creds > 0 ? (points / creds).toFixed(4) : "0.0000", credits: creds };
+            }, [currentData]);
+
+            const cumulativeStats = useMemo(() => {
+                let totalPoints = 0; let totalCreds = 0;
+                Object.values(allGrades).forEach(sem => {
+                    [...sem.courses, ...sem.electives].forEach(m => {
+                        if (m.grade && GRADE_POINTS[m.grade] !== undefined) {
+                            totalPoints += (m.credits * GRADE_POINTS[m.grade]);
+                            totalCreds += m.credits;
+                        }
+                    });
+                });
+                return { cgpa: totalCreds > 0 ? (totalPoints / totalCreds).toFixed(4) : "0.0000", totalCredits: totalCreds };
+            }, [allGrades]);
+
+            return (
+                <div className="min-h-screen py-6 px-4">
+                    <div className="max-w-5xl mx-auto">
+                        <div className="flex flex-col md:flex-row gap-4 mb-6">
+                            <div className="flex-1 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex items-center gap-4">
+                                <div className="p-3 bg-blue-600 rounded-xl text-white">🎓</div>
+                                <div>
+                                    <h1 className="text-xl font-bold text-slate-900">UoM Planning GPA Portal</h1>
+                                    <p className="text-slate-500 text-xs font-medium">Registration: 2223558 | Intake 2022</p>
+                                </div>
+                            </div>
+                            <div className="bg-indigo-600 rounded-2xl shadow-lg p-5 text-white flex items-center justify-between min-w-[240px]">
+                                <div>
+                                    <p className="text-indigo-100 text-xs font-semibold uppercase tracking-wider">Overall CGPA</p>
+                                    <div className="text-3xl font-bold tracking-tight">{cumulativeStats.cgpa}</div>
+                                </div>
+                                <div className="text-right">
+                                    <p className="text-indigo-200 text-[10px] uppercase font-bold">GPA Credits</p>
+                                    <div className="font-mono font-bold text-lg">{cumulativeStats.totalCredits}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                            <div className="lg:col-span-1 space-y-2">
+                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-2 mb-2">History & Planning</p>
+                                {Object.keys(CURRICULUM).map(sem => (
+                                    <button key={sem} onClick={() => setSelectedSemester(sem)}
+                                        className={`w-full text-left px-4 py-3 rounded-xl text-sm font-semibold transition-all flex justify-between items-center ${selectedSemester === sem ? 'bg-white border-blue-500 text-blue-600 shadow-sm border-2' : 'text-slate-500 hover:bg-slate-200'}`}>
+                                        <span>{sem}</span>
+                                        <span className="text-[10px]">{['01','02','03','04'].some(n => sem.includes(n)) ? '✅' : '⏳'}</span>
+                                    </button>
+                                ))}
+                            </div>
+
+                            <div className="lg:col-span-3 space-y-6">
+                                <div className="bg-white rounded-2xl border border-slate-200 p-6 flex flex-col sm:flex-row justify-between items-center gap-4 shadow-sm">
+                                    <h2 className="text-lg font-bold text-slate-800 tracking-tight">{selectedSemester} Records</h2>
+                                    <div className="flex gap-8">
+                                        <div className="text-right"><p className="text-[10px] text-slate-400 font-bold uppercase tracking-tighter">SGPA</p><div className="text-3xl font-black text-blue-600 leading-tight">{semesterStats.sgpa}</div></div>
+                                        <div className="text-right"><p className="text-[10px] text-slate-400 font-bold uppercase tracking-tighter">CREDITS</p><div className="text-3xl font-black text-slate-700 leading-tight">{semesterStats.credits}</div></div>
+                                    </div>
+                                </div>
+
+                                <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                                    <table className="w-full text-left border-collapse">
+                                        <thead className="bg-slate-50 text-[10px] uppercase font-bold text-slate-500 border-b border-slate-100">
+                                            <tr><th className="px-6 py-4">Module Details</th><th className="px-6 py-4 text-center">Cr</th><th className="px-6 py-4">Grade</th></tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-slate-100">
+                                            {currentData.courses.map(course => (
+                                                <tr key={course.id} className="hover:bg-slate-50/50 transition-colors">
+                                                    <td className="px-6 py-4"><div className="font-bold text-sm text-slate-700">{course.code}</div><div className="text-[10px] text-slate-400 font-medium">{course.title}</div></td>
+                                                    <td className="px-6 py-4 text-center text-xs font-mono font-bold text-slate-500">{course.credits}</td>
+                                                    <td className="px-6 py-4">
+                                                        <select value={course.grade} onChange={(e) => updateGrade(course.id, e.target.value)}
+                                                            className={`w-full max-w-[100px] text-xs font-bold p-2.5 rounded-lg border outline-none focus:ring-2 focus:ring-blue-100 ${course.grade ? 'bg-blue-50 border-blue-200 text-blue-700' : 'bg-white border-slate-200 text-slate-400'}`}>
+                                                            <option value="">--</option>
+                                                            {Object.keys(GRADE_POINTS).map(g => <option key={g} value={g}>{g}</option>)}
+                                                        </select>
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                            {currentData.electives.map(el => (
+                                                <tr key={el.id} className="bg-indigo-50/20">
+                                                    <td className="px-6 py-4">
+                                                        <select onChange={(e) => updateElectiveModule(el.id, e.target.value)} 
+                                                            className="text-xs font-bold p-2.5 border border-indigo-100 rounded-lg bg-white w-full shadow-sm text-slate-700">
+                                                            <option value="">{el.code === 'Elective' ? 'Choose Studio Module' : el.code + ': ' + el.title}</option>
+                                                            {ELECTIVE_MAP[selectedSemester]?.map(opt => <option key={opt.code} value={opt.code}>{opt.code}: {opt.title}</option>)}
+                                                        </select>
+                                                        {el.code !== 'Elective' && <div className="text-[9px] mt-1 text-indigo-400 font-bold ml-1 uppercase">{el.title}</div>}
+                                                    </td>
+                                                    <td className="px-6 py-4 text-center text-xs font-mono font-bold text-indigo-500">{el.credits}</td>
+                                                    <td className="px-6 py-4">
+                                                        <select value={el.grade} onChange={(e) => updateGrade(el.id, e.target.value, true)} 
+                                                            className={`w-full max-w-[100px] text-xs font-bold p-2.5 rounded-lg border outline-none focus:ring-2 focus:ring-indigo-100 ${el.grade ? 'bg-indigo-50 border-indigo-200 text-indigo-700' : 'bg-white border-indigo-100 text-slate-400'}`}>
+                                                            <option value="">--</option>
+                                                            {Object.keys(GRADE_POINTS).map(g => <option key={g} value={g}>{g}</option>)}
+                                                        </select>
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div className="p-4 bg-slate-100 rounded-xl text-[10px] text-slate-400 font-medium flex gap-3">
+                                    <div className="mt-0.5">ℹ️</div>
+                                    <p>Past semester grades (1-4) are pre-filled to match your certificate SGPAs. Total CGPA includes these verified values along with any future grades you input.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
